@@ -412,7 +412,7 @@ object-fit: cover; transform: translate(-50%, -50%);
 <div class="timestamp" id="dateTime"></div>
 <div class="viewer-tools">
 <span class="counter" id="counter"></span>
-<button class="tool-btn" id="expandBtn" type="button" aria-pressed="false">enlarge</button>
+<button class="tool-btn" id="expandBtn" type="button" aria-pressed="false">zoom in</button>
 </div>
 </div>
 <div class="stage" id="imageContainer">
@@ -522,9 +522,8 @@ if (e.key === 'Escape' && navOverlay.classList.contains('open')) toggleMenu();
 });
 syncMenuState();
 
-
 const images = [
-  { type: 'video', src: 'https://gavinoriley.github.io/assets/devlop_chain.mp4', date: '2026-12-3T5:49:00-08:00', ampm: 'PM', description: "giving them their own chainsaws < p2 doesnt have their own hitbox yet > (multiplayer wip)" },
+  { type: 'video', src: 'https://gavinoriley.github.io/assets/devlop_chain.mp4', date: '2026-12-3T6:30:00-08:00', ampm: 'PM', description: "giving them their own chainsaws < p2 doesnt have their own hitbox yet, getting p1 to quit hogging everything in 2p mode has been.. time consuming to say the least > (multiplayer wip)"},
   { type: 'image', src: 'https://gavinoriley.github.io/assets/devlog_nightlevel.gif', date: '2026-12-3T2:52:00-08:00', ampm: 'AM', description: "maybe night time levels (multiplayer wip)" },
   { type: 'image', src: 'https://gavinoriley.github.io/assets/devlog_atospawn.gif', date: '2026-11-28T1:19:00-08:00', ampm: 'PM', description: "spawn (multiplayer wip)" },
   { type: 'image', src: 'https://gavinoriley.github.io/assets/devlog_respawn.gif', date: '2026-11-27T10:00:00-08:00', ampm: 'PM', description: "🧠ing ideas on how to do p2 respawn (multiplayer wip)" },
@@ -555,7 +554,6 @@ const images = [
 { type: 'image', src: 'https://gavinoriley.github.io/assets/dev2.png', date: '2025-08-03T3:27:00-07:00', ampm: 'PM', description: 'happy fun time yippie' },
 { type: 'image', src: 'https://gavinoriley.github.io/assets/dev1.png', date: '2025-08-02T02:06:00-07:00', ampm: 'AM', description: 'end world scene brainstorming.' }
 ];
-
 
 let stillsPreloaded = false;
 function schedulePreload() {
@@ -594,12 +592,10 @@ const mNextBtn = document.getElementById('mNextBtn');
 
 const mobileView = window.matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)');
 
-
 function fitStage(w, h) {
 if (!w || !h) return;
 stage.style.setProperty('--img-ar', Math.min(2.4, Math.max(0.8, w / h)).toFixed(4));
 }
-
 
 function stopVideo() {
 galleryVideo.onloadedmetadata = null;
@@ -638,7 +634,6 @@ if (token !== swapToken) return;
 const reveal = () => { if (token === swapToken) stage.classList.remove('is-swapping'); };
 
 if (isVideo) {
-
 galleryImage.onload = null;
 galleryImage.onerror = null;
 galleryImage.removeAttribute('src');
@@ -655,7 +650,6 @@ galleryVideo.onerror = () => { reveal(); schedulePreload(); };
 setTimeout(schedulePreload, 8000);
 if (item.w) fitStage(item.w, item.h);
 
-
 galleryVideo.muted = item.muted !== false;
 galleryVideo.loop = item.loop !== false;
 if (item.poster) galleryVideo.poster = item.poster; else galleryVideo.removeAttribute('poster');
@@ -667,7 +661,6 @@ if (p && p.catch) p.catch(() => {});
 }
 setTimeout(reveal, 4000);
 } else {
-
 stopVideo();
 galleryVideo.hidden = true;
 galleryImage.hidden = false;
@@ -703,7 +696,7 @@ showImage(false);
 }
 
 function setEnlarged(on) {
-if (mobileView.matches) on = false; // zoom is desktop-only
+if (mobileView.matches) on = false;
 room.classList.toggle('enlarged', on);
 expandBtn.textContent = on ? 'zoom out' : 'zoom in';
 expandBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -719,20 +712,17 @@ mNextBtn.addEventListener('click', () => go(1));
 const onViewChange = (e) => { if (e.matches) setEnlarged(false); };
 if (mobileView.addEventListener) mobileView.addEventListener('change', onViewChange);
 else if (mobileView.addListener) mobileView.addListener(onViewChange);
-
 galleryImage.addEventListener('click', () => setEnlarged(!room.classList.contains('enlarged')));
 
 document.addEventListener('keydown', (e) => {
 if (navOverlay.classList.contains('open')) return;
 if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-
 if (e.target === galleryVideo) e.preventDefault();
 go(e.key === 'ArrowLeft' ? -1 : 1);
 });
 
 let touchX = null, touchY = null;
 stage.addEventListener('touchstart', (e) => {
-
 if (images[currentImageIndex].type === 'video') {
 const r = stage.getBoundingClientRect();
 if (e.touches[0].clientY > r.bottom - 64) { touchX = touchY = null; return; }
