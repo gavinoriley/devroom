@@ -189,7 +189,7 @@ animation: viewerIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 @keyframes viewerIn { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
 
 .viewer-bar {
-height: var(--bar-h); display: flex; align-items: center; justify-content: space-between;
+height: var(--bar-h); display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center;
 gap: 12px; padding: 0 14px 0 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.38));
 backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
@@ -203,7 +203,26 @@ text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%;
 background: var(--accent); box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.9);
 }
-.viewer-tools { display: flex; align-items: center; gap: 12px; flex: none; }
+.viewer-tools { display: flex; align-items: center; justify-self: end; gap: 12px; flex: none; }
+.edition-link {
+display: flex; align-items: center; justify-content: center; padding: 6px 4px;
+font-size: 14px; letter-spacing: 0.6px; white-space: nowrap; text-decoration: none;
+color: #ddd; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 12px rgba(var(--accent-rgb), 0);
+transition: color 0.2s, text-shadow 0.2s, opacity 0.2s, visibility 0.2s;
+}
+.edition-link:hover, .edition-link:focus-visible {
+color: var(--accent); outline: none;
+text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 12px rgba(var(--accent-rgb), 0.7);
+}
+.edition-link.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+.edition-read {
+display: grid; grid-template-columns: 0fr; opacity: 0;
+transition: grid-template-columns 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.12s, opacity 0.3s ease 0.12s;
+}
+.edition-read span { min-width: 0; overflow: hidden; white-space: pre; }
+.edition-link:hover .edition-read, .edition-link:focus-visible .edition-read { grid-template-columns: 1fr; opacity: 1; }
+@media (max-width: 800px) { .viewer-tools .counter { display: none; } .edition-link { font-size: 13px; letter-spacing: 0.4px; } }
+@media (hover: none) { .edition-read { grid-template-columns: 1fr; opacity: 1; } }
 .counter { font-size: 13px; color: #999; letter-spacing: 1px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
 .tool-btn {
 background: none; border: 1px solid #333; color: #aaa; padding: 4px 10px;
@@ -298,7 +317,12 @@ padding-right: max(12px, env(safe-area-inset-right, 0px));
 }
 .scene { width: 100%; }
 .viewer { width: 100%; border-radius: 8px; }
-.viewer-bar { padding: 0 12px; }
+.viewer-bar {
+height: auto; min-height: var(--bar-h); padding: 8px 12px;
+grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 2px;
+}
+.edition-link { order: -1; font-size: 13px; letter-spacing: 0.4px; padding: 5px 4px; }
+.edition-link.gone { display: none; }
 .timestamp { font-size: 12px; letter-spacing: 0.4px; }
 
 
@@ -344,7 +368,7 @@ object-fit: cover; transform: translate(-50%, -50%);
 }
 @media (prefers-reduced-motion: reduce) {
 .viewer { animation: none; }
-.room, .gallery-image, .gallery-video, .progress span { transition: none; }
+.room, .gallery-image, .gallery-video, .progress span, .edition-link, .edition-read { transition: none; }
 }
 </style>
 </head>
@@ -410,6 +434,7 @@ object-fit: cover; transform: translate(-50%, -50%);
 <section class="viewer" id="viewer" aria-label="Dev log">
 <div class="viewer-bar">
 <div class="timestamp" id="dateTime"></div>
+<a class="edition-link" id="editionLink" href="https://store.steampowered.com/news/app/3355690/view/679642204775384586" target="_blank" rel="noopener noreferrer" aria-label="read about definitive edition development"><span class="edition-read"><span>read about </span></span><span>definitive edition development</span></a>
 <div class="viewer-tools">
 <span class="counter" id="counter"></span>
 <button class="tool-btn" id="expandBtn" type="button" aria-pressed="false">zoom in</button>
@@ -601,6 +626,7 @@ const progressFill = document.getElementById('progressFill');
 const leftArrow = document.getElementById('leftArrow');
 const rightArrow = document.getElementById('rightArrow');
 const expandBtn = document.getElementById('expandBtn');
+const editionLink = document.getElementById('editionLink');
 const mobileCounter = document.getElementById('mobileCounter');
 const mPrevBtn = document.getElementById('mPrevBtn');
 const mNextBtn = document.getElementById('mNextBtn');
@@ -624,6 +650,8 @@ galleryVideo.load();
 }
 }
 
+const editionEndIndex = images.findIndex(item => item.src.endsWith('/attentionmessage.png'));
+
 let currentImageIndex = 0;
 let swapToken = 0;
 
@@ -639,6 +667,7 @@ room.style.setProperty('--accent-rgb', rgb);
 
 counter.textContent = pad(currentImageIndex + 1) + ' / ' + images.length;
 mobileCounter.textContent = counter.textContent;
+editionLink.classList.toggle('gone', editionEndIndex !== -1 && currentImageIndex >= editionEndIndex);
 mPrevBtn.disabled = currentImageIndex === 0;
 mNextBtn.disabled = currentImageIndex === images.length - 1;
 progressFill.style.width = ((currentImageIndex + 1) / images.length * 100) + '%';
